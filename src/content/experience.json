@@ -2,12 +2,12 @@
   {
     "id": "lida-safety-2026",
     "category": "research",
-    "title": "Associate Researcher (AI Policy Simulation)",
+    "title": "Associate Researcher (AI Policy Simulation, Multi-agent Collusion)",
     "org": "Lida Safety Research Group",
     "orgUrl": "https://www.lidasafety.org/",
     "startDate": "2026-10",
     "location": "Remote",
-    "description": "Simulation on AI policies, AI incidents, and public sentiment."
+    "description": "Simulation on AI policies, AI incidents, and bargaining power of middlepower countries; Tacit Collusion"
   },
   {
     "id": "spar-fall-26",
@@ -26,9 +26,9 @@
     "org": "Lida Safety Research Group",
     "orgUrl": "https://www.lidasafety.org/",
     "startDate": "2026-07",
-    "endDate": "2026-10",
+    "endDate": "2026-09",
     "location": "Remote",
-    "description": "Co-authoring GPS-Bench, an benchmark and framework for simulating AI governance policy against historical records. Mentored by Dr. Linh Le and Dr. David Williams-King."
+    "description": "Co-authoring PolictAtlas, a framework for assisting with AI policy analyst work with dated historical records and multi-agent simulation. Mentored by Dr. Linh Le and Dr. David Williams-King."
   },
   {
     "id": "cohere-labs-2026",

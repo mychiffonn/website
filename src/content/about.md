@@ -1,6 +1,6 @@
 I research **current and future AI that are safe and empowering for more people**. I'm interested in AI safety, pluralistic AI and agents, currently concerned about:
 
-1. auditing AI and building tools for AI governance ([PolicyAssist](https://arxiv.org/abs/2609.03553), [IncidentBench](https://openreview.net/forum?id=LQyofTUttc))
+1. auditing AI and building tools for AI governance ([PolicyAtlas](https://arxiv.org/abs/2609.03553), [IncidentBench](https://openreview.net/forum?id=LQyofTUttc))
 2. loss of control risks and scalable oversight ([CoT monitoring](/projects/2025-cot-monitoring))
 3. dynamics and safety of multi-agent systems (e.g., collusion, secret loyalties)
 4. multilinguality ([SEATauBench](https://arxiv.org/abs/2606.28715)), multicultural awareness ([CulturalRiddles](http://arxiv.org/abs/2610.29968)), and pluralistic alignment
