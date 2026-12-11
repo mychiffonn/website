@@ -2,12 +2,12 @@
   {
     "id": "lida-safety-2026",
     "category": "research",
-    "title": "Associate Researcher (AI Policy Simulation, Multi-agent Collusion)",
+    "title": "Associate Researcher",
     "org": "Lida Safety Research Group",
     "orgUrl": "https://www.lidasafety.org/",
     "startDate": "2026-10",
     "location": "Remote",
-    "description": "Simulation on AI policies, AI incidents, and bargaining power of middlepower countries; Tacit Collusion"
+    "description": "Simulation on AI policies, incidents, and middlepower countries; Multi-agent tacit collusion."
   },
   {
     "id": "spar-fall-26",
@@ -18,17 +18,6 @@
     "startDate": "2026-09",
     "location": "Remote",
     "description": "Simulation on AI policies, AI incidents, and public sentiment."
-  },
-  {
-    "id": "lida-safety-intern-2026",
-    "category": "research",
-    "title": "Research Intern (AI Policy Simulation)",
-    "org": "Lida Safety Research Group",
-    "orgUrl": "https://www.lidasafety.org/",
-    "startDate": "2026-07",
-    "endDate": "2026-09",
-    "location": "Remote",
-    "description": "Co-authoring PolictAtlas, a framework for assisting with AI policy analyst work with dated historical records and multi-agent simulation. Mentored by Dr. Linh Le and Dr. David Williams-King."
   },
   {
     "id": "cohere-labs-2026",
