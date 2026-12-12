@@ -11,6 +11,11 @@ Most site content lives in `src/content/`.
 - `src/content/now.md`: `/now`.
 - `src/content/tech.md`, `src/content/misc.md`, `src/content/services.md`:
   homepage/profile sections.
+- `src/content/places/`: one file per place, shown as a bookmark hanging in the
+  footer with its own page at `/places/<file-name>` and a listing at `/places`. Set `name`, `landmark`, `order`, `photo`, and the photo `credit`, and
+  write your story in the body. Set `focus` (a CSS `object-position` written as two
+  percentages, such as `25% 0%`) if a crop cuts off the landmark. Delete every file to hide the bookmarks. Keep
+  photos in `src/assets/places/`; they have their own licenses, not the site's.
 - `src/content/blog/`: blog posts and subposts.
 - `src/content/projects/`: project cards and project detail pages.
 - `src/content/updates/`: timeline updates.

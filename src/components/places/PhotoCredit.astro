@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from "astro:content"
+
+interface Props {
+  credit: CollectionEntry<"places">["data"]["credit"]
+  /** Whether the photo shown beside this credit is cropped. */
+  cropped?: boolean
+}
+
+const { credit, cropped = false } = Astro.props
+---
+
+<p class="photo-credit">
+  Photo by <a href={credit.sourceUrl}>{credit.author}</a>,{" "}
+  <a href={credit.licenseUrl}>{credit.license}</a>{cropped && ", cropped"}
+</p>
+
+<style>
+  .photo-credit {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--step--1);
+  }
+
+  .photo-credit a {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+  }
+</style>

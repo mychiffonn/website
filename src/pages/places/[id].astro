@@ -1,0 +1,84 @@
+---
+import "@/styles/callout.css"
+import "@/styles/sidenote.css"
+
+import { Image } from "astro:assets"
+import { render } from "astro:content"
+
+import PhotoCredit from "@/components/places/PhotoCredit.astro"
+import Layout from "@/layouts/Layout.astro"
+import {
+  getPlaceExcerpt,
+  getPlaceLocation,
+  getPlaces,
+  type Place,
+} from "@/lib/places"
+
+export async function getStaticPaths() {
+  const places = await getPlaces()
+  return places.map((place) => ({ params: { id: place.id }, props: { place } }))
+}
+
+interface Props {
+  place: Place
+}
+
+const { place } = Astro.props
+const { name, landmark, photo, credit } = place.data
+const where = getPlaceLocation(place)
+const { Content } = await render(place)
+---
+
+<Layout
+  title={name}
+  description={where}
+  breadcrumbs={[{ label: "Places", href: "/places" }, { label: name }]}
+>
+  <article class="place">
+    <header>
+      <h1>{name}</h1>
+      <p class="place-where">{where}</p>
+    </header>
+    <Image
+      class="place-photo"
+      src={photo}
+      alt={`${landmark} in ${name}`}
+      height={1440}
+      layout="none"
+      loading="eager"
+    />
+    <prose-content>
+      {place.body?.trim() ? <Content /> : <p>{getPlaceExcerpt(place)}</p>}
+    </prose-content>
+    <PhotoCredit credit={credit} />
+  </article>
+</Layout>
+
+<style>
+  .place {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: var(--step-4);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+  }
+
+  .place-where {
+    margin: var(--space-3xs) 0 0;
+    color: var(--muted-foreground);
+  }
+
+  .place-photo {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 75svh;
+    margin-inline: auto;
+    border-radius: var(--radius-xl);
+  }
+</style>

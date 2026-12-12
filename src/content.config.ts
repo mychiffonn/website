@@ -116,4 +116,36 @@ const experience = defineCollection({
   }),
 })
 
-export const collections = { blog, experience, people, projects, updates }
+const places = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/places" }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      country: z.string().optional(),
+      landmark: z.string(),
+      order: z.number(),
+      photo: image(),
+      focus: z
+        .string()
+        .regex(/^\d{1,3}% \d{1,3}%$/, {
+          error: "Use two percentages, such as 25% 0%.",
+        })
+        .default("50% 50%")
+        .describe("CSS object-position that keeps the landmark in frame."),
+      credit: z.object({
+        author: z.string(),
+        license: z.string(),
+        licenseUrl: z.url(),
+        sourceUrl: z.url(),
+      }),
+    }),
+})
+
+export const collections = {
+  blog,
+  experience,
+  people,
+  places,
+  projects,
+  updates,
+}

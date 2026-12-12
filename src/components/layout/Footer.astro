@@ -2,6 +2,7 @@
 import { FOOTER, PROFILE, SITE } from "@site-config"
 import Icon from "@/components/base/Icon.astro"
 import Link from "@/components/base/Link.astro"
+import PlaceBookmarks from "@/components/places/PlaceBookmarks.astro"
 import ProfileLinks from "@/components/profile/ProfileLinks.astro"
 import { getProfileLinkPlacement } from "@/components/profile/helper"
 
@@ -17,6 +18,7 @@ const sourceLinks = [
 ---
 
 <footer>
+  <PlaceBookmarks />
   <div class="footer-inner">
     <ProfileLinks links={PROFILE.links} keys={footerLinks} />
 
@@ -123,13 +125,14 @@ const sourceLinks = [
   footer {
     position: relative;
     margin-block-start: var(--space-l);
-    padding-block: var(--space-s);
+    padding-block-end: var(--space-s);
     border-block-start: 1px solid
       color-mix(in oklab, var(--foreground) 20%, transparent);
   }
 
   .footer-inner {
     display: flex;
+    padding-block-start: var(--space-s);
     flex-direction: column;
     gap: var(--space-2xs);
     color: var(--muted-foreground);
