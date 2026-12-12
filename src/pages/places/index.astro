@@ -1,0 +1,65 @@
+---
+import { Image } from "astro:assets"
+
+import Card from "@/components/base/card/Card.astro"
+import CardDescription from "@/components/base/card/CardDescription.astro"
+import CardFooter from "@/components/base/card/CardFooter.astro"
+import CardGroup from "@/components/base/card/CardGroup.astro"
+import CardHeader from "@/components/base/card/CardHeader.astro"
+import CardTitle from "@/components/base/card/CardTitle.astro"
+import PhotoCredit from "@/components/places/PhotoCredit.astro"
+import Layout from "@/layouts/Layout.astro"
+import { getPlaceExcerpt, getPlaceLocation, getPlaces } from "@/lib/places"
+
+const places = await getPlaces()
+---
+
+<Layout
+  title="Places"
+  description="Places I have lived in"
+  breadcrumbs={[{ label: "Places" }]}
+>
+  <h1>Places</h1>
+  <CardGroup columns={2}>
+    {places.map((place) => (
+      <Card
+        href={`/places/${place.id}`}
+        label={`Read about ${place.data.name}`}
+        padding="compact"
+        style={{ "--focus": place.data.focus }}
+      >
+        <Image class="place-thumb" src={place.data.photo} alt="" height={480} layout="none" />
+        <CardHeader>
+          <CardTitle as="h2">{place.data.name}</CardTitle>
+          <CardDescription>{getPlaceLocation(place)}</CardDescription>
+        </CardHeader>
+        <CardDescription>{getPlaceExcerpt(place)}</CardDescription>
+        <CardFooter class="place-footer">
+          <PhotoCredit credit={place.data.credit} cropped />
+        </CardFooter>
+      </Card>
+    ))}
+  </CardGroup>
+</Layout>
+
+<style>
+  h1 {
+    margin: 0;
+    font-size: var(--step-4);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+  }
+
+  .place-thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+    object-position: var(--focus);
+  }
+
+  :global(.place-footer) {
+    margin-block-start: auto;
+  }
+</style>

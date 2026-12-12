@@ -1,0 +1,321 @@
+---
+import { Image } from "astro:assets"
+
+import Link from "@/components/base/Link.astro"
+import PhotoCredit from "@/components/places/PhotoCredit.astro"
+import { getPlaceExcerpt, getPlaceLocation, getPlaces } from "@/lib/places"
+
+const places = await getPlaces()
+---
+
+{places.length > 0 && (
+  <ul class="bookmarks" aria-label="Places">
+    {places.map((place) => {
+      const { name, landmark, photo, focus, credit } = place.data
+      const cardId = `place-${place.id}`
+      return (
+        <li style={{ "--focus": focus }}>
+          <button type="button" class="bookmark" popovertarget={cardId}>
+            <span class="bookmark-ribbon">
+              <Image class="bookmark-photo" src={photo} alt="" height={520} layout="none" />
+              <span class="bookmark-name">{name}</span>
+            </span>
+          </button>
+
+          <dialog
+            id={cardId}
+            class="place-card"
+            popover
+            tabindex="-1"
+            autofocus aria-labelledby={`${cardId}-name`}>
+            <Image
+              class="place-photo"
+              src={photo}
+              alt={`${landmark} in ${name}`}
+              height={1056}
+              layout="none"
+            />
+            <div class="place-body">
+              <h2 id={`${cardId}-name`}>{name}</h2>
+              <p class="place-where">{getPlaceLocation(place)}</p>
+              <p class="place-excerpt">{getPlaceExcerpt(place)}</p>
+              <PhotoCredit credit={credit} cropped />
+              <div class="place-actions">
+                <Link href={`/places/${place.id}`} underline>Read more</Link>
+                <button
+                  type="button"
+                  class="place-close"
+                  popovertarget={cardId}
+                  popovertargetaction="hide"
+                >
+                  Put it back
+                </button>
+              </div>
+            </div>
+          </dialog>
+        </li>
+      )
+    })}
+  </ul>
+)}
+
+<script>
+  // Tells the card where its bookmark hangs, so it can fly out from there.
+  document.addEventListener("click", ({ target }) => {
+    if (!(target instanceof Element)) return
+    const bookmark = target.closest<HTMLButtonElement>(".bookmark")
+    const card = bookmark?.popoverTargetElement
+    if (!bookmark || !(card instanceof HTMLElement)) return
+
+    const { left, top, width, height } = bookmark.getBoundingClientRect()
+    const { clientWidth, clientHeight } = document.documentElement
+    card.style.setProperty(
+      "--from-x",
+      `${left + width / 2 - clientWidth / 2}px`,
+    )
+    card.style.setProperty(
+      "--from-y",
+      `${top + height / 2 - clientHeight / 2}px`,
+    )
+  })
+</script>
+
+<style>
+  .bookmarks {
+    --notch: 0.875rem;
+
+    display: flex;
+    justify-content: space-evenly;
+    align-items: flex-start;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    /* Trims only the top edge, so ribbons stay attached while they move. */
+    clip-path: inset(0 -2rem -3rem);
+  }
+
+  li {
+    flex: 0 1 4rem;
+    min-width: 0;
+  }
+
+  @media (width < 40rem) {
+    .bookmarks {
+      gap: var(--space-3xs);
+    }
+  }
+
+  .bookmark {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transform-origin: top center;
+    translate: 0 -0.75rem;
+    filter: drop-shadow(0 0.25rem 0.375rem oklch(0 0 0 / 25%));
+    transition:
+      translate var(--motion-duration) var(--motion-ease),
+      opacity var(--motion-duration) var(--motion-ease);
+  }
+
+  li:nth-child(even) .bookmark-ribbon {
+    height: 11.5rem;
+  }
+
+  .bookmark-ribbon {
+    position: relative;
+    display: block;
+    height: 13rem;
+    overflow: hidden;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 100%,
+      50% calc(100% - var(--notch)),
+      0 100%
+    );
+  }
+
+  .bookmark-photo,
+  .place-photo {
+    object-fit: cover;
+    object-position: var(--focus);
+  }
+
+  .bookmark-photo {
+    width: 100%;
+    height: 100%;
+  }
+
+  .bookmark-name {
+    position: absolute;
+    /* Physical properties: logical ones swap axes in vertical writing. */
+    bottom: calc(var(--notch) + var(--space-2xs));
+    left: 50%;
+    translate: -50% 0;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    color: white;
+    font-size: 0.625rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    text-transform: uppercase;
+    text-shadow:
+      0 0 0.125rem oklch(0 0 0 / 90%),
+      0 0 0.375rem oklch(0 0 0 / 70%);
+    white-space: nowrap;
+  }
+
+  /* Drawn over the photo, which would cover an inset outline. */
+  .bookmark:focus-visible {
+    outline: none;
+  }
+
+  .bookmark:focus-visible .bookmark-ribbon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--primary);
+  }
+
+  .bookmark:is(:hover, :focus-visible) {
+    translate: 0 0;
+    animation: bookmark-sway 1.2s ease-in-out;
+  }
+
+  li:has(:popover-open) .bookmark {
+    translate: 0 -3rem;
+    opacity: 0.25;
+  }
+
+  @keyframes bookmark-sway {
+    25% {
+      rotate: 3deg;
+    }
+
+    55% {
+      rotate: -2deg;
+    }
+
+    80% {
+      rotate: 1deg;
+    }
+  }
+
+  .place-card {
+    width: min(22rem, 100vw - 2rem);
+    max-height: calc(100svh - 2rem);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 1.5rem 3rem -1rem oklch(0 0 0 / 45%);
+    opacity: 0;
+    translate: var(--from-x, 0) var(--from-y, 2rem);
+    scale: 0.2;
+    transition:
+      opacity var(--motion-duration-slow) var(--motion-ease),
+      translate var(--motion-duration-slow) var(--motion-ease),
+      scale var(--motion-duration-slow) var(--motion-ease),
+      overlay var(--motion-duration-slow) allow-discrete,
+      display var(--motion-duration-slow) allow-discrete;
+  }
+
+  .place-card:popover-open {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  @starting-style {
+    .place-card:popover-open {
+      opacity: 0;
+      translate: var(--from-x, 0) var(--from-y, 2rem);
+      scale: 0.2;
+    }
+  }
+
+  .place-card::backdrop {
+    background: oklch(0 0 0 / 45%);
+  }
+
+  .place-photo {
+    display: block;
+    width: 100%;
+    height: min(22rem, 45svh);
+  }
+
+  .place-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    padding: var(--space-s);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--step-2);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+  }
+
+  .place-excerpt {
+    margin: 0;
+    font-size: var(--step--1);
+  }
+
+  .place-where {
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: var(--step--1);
+  }
+
+  .place-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    font-size: var(--step--1);
+  }
+
+  .place-close {
+    min-height: var(--control-size-compact);
+    padding-inline: var(--space-xs);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--step--1);
+    cursor: pointer;
+  }
+
+  .place-close:hover {
+    border-color: var(--interactive-border);
+    background: var(--interactive-background);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bookmark:is(:hover, :focus-visible) {
+      animation: none;
+    }
+
+    .bookmark,
+    .place-card {
+      transition-duration: 0.01ms;
+    }
+  }
+
+  @media print {
+    .bookmarks {
+      display: none;
+    }
+  }
+</style>
