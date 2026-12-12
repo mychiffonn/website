@@ -28,8 +28,6 @@ const {
     data-dropdown-content
     data-align={align}
     class={className}
-    role="menu"
-    aria-orientation="vertical"
     tabindex="-1"
     {...rest}
   >
@@ -47,7 +45,10 @@ const {
       this.trigger = container.querySelector("[data-dropdown-trigger]")
       this.content = container.querySelector("[data-dropdown-content]")
       if (!this.trigger || !this.content) return
+      this.trigger.setAttribute("aria-controls", this.content.id)
+      this.trigger.setAttribute("aria-expanded", "false")
       this.trigger.addEventListener("click", this.handleTriggerClick)
+      this.container.addEventListener("keydown", this.handleKeydown)
       this.content.addEventListener("click", this.handleContentClick)
       this.container.addEventListener("dropdown-close", () => this.close())
       this.container.addEventListener("dropdown-open", () => this.open())
@@ -62,20 +63,30 @@ const {
     }
 
     private handleContentClick = (event: Event) => {
-      if ((event.target as Element).closest("[data-dropdown-item]"))
-        this.close()
+      const item = (event.target as Element).closest("[data-dropdown-item]")
+      if (!item) return
+      this.close()
+      if (item instanceof HTMLButtonElement) this.trigger?.focus()
+    }
+
+    private handleKeydown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || !this.isOpen) return
+      this.close()
+      this.trigger?.focus()
     }
 
     private open() {
       if (!this.content) return
       this.isOpen = true
       this.container.dataset.state = "open"
+      this.trigger?.setAttribute("aria-expanded", "true")
       this.position()
     }
 
     private close() {
       this.isOpen = false
       this.container.dataset.state = "closed"
+      this.trigger?.setAttribute("aria-expanded", "false")
     }
 
     private position() {
@@ -223,6 +234,7 @@ const {
 
   [data-dropdown-item][aria-current],
   [data-dropdown-item][aria-selected="true"],
+  [data-dropdown-item][aria-pressed="true"],
   [data-dropdown-item][data-active] {
     background-color: var(--primary);
     color: var(--primary-foreground);
@@ -232,6 +244,7 @@ const {
   @media (hover: hover) and (pointer: fine) {
     [data-dropdown-item][aria-current]:hover,
     [data-dropdown-item][aria-selected="true"]:hover,
+    [data-dropdown-item][aria-pressed="true"]:hover,
     [data-dropdown-item][data-active]:hover {
       background-color: color-mix(in oklab, var(--primary) 88%, var(--accent));
       color: var(--primary-foreground);

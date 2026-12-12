@@ -8,9 +8,8 @@ import { loadSelectedPublications } from "@/lib/publications/loader"
 import { getLatestUpdates } from "@/lib/updates"
 import Layout from "@/layouts/Layout.astro"
 import Button from "@/components/base/Button.astro"
-import CardGroup from "@/components/base/card/CardGroup.astro"
 import PreviewCard from "@/components/blog/PreviewCard.astro"
-import ProjectRow from "@/components/projects/ProjectRow.astro"
+import ProjectCard from "@/components/projects/ProjectCard.astro"
 import Section from "@/components/layout/Section.astro"
 import Profile from "@/components/profile/Profile.astro"
 import PubCard from "@/components/publications/PubCard.astro"
@@ -79,18 +78,18 @@ const recentPostsMetadata = await Promise.all(
 
   {selectedPublications.length > 0 && (
       <Section title="Selected publications" moreLink="/publications">
-        <CardGroup class="selected-publications">
+        <div class="entry-list">
           {selectedPublications.map((pub) => (
-            <PubCard pub={pub} filterableTags={false} />
+            <PubCard pub={pub} />
           ))}
-        </CardGroup>
+        </div>
       </Section>
     )}
   {selectedProjects.length > 0 && (
       <Section title="Selected projects" moreLink="/projects">
-        <div class="home-projects">
+        <div class="entry-list">
           {selectedProjects.map((project) => (
-            <ProjectRow {project} />
+            <ProjectCard {project} />
           ))}
         </div>
       </Section>
@@ -143,17 +142,6 @@ const recentPostsMetadata = await Promise.all(
 </Layout>
 
 <style>
-  .selected-publications {
-    gap: var(--space-s);
-  }
-
-  .home-projects {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2xs);
-    padding-inline-start: 1rem;
-  }
-
   .latest-posts-list {
     display: flex;
     flex-direction: column;

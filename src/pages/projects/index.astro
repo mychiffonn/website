@@ -9,7 +9,7 @@ import TaxonomyChip from "@/components/base/TaxonomyChip.astro"
 import Section from "@/components/layout/Section.astro"
 import GithubActivity from "@/components/projects/GithubActivity.astro"
 import GithubCard from "@/components/projects/GithubCard.astro"
-import ProjectRow from "@/components/projects/ProjectRow.astro"
+import ProjectCard from "@/components/projects/ProjectCard.astro"
 import TechStack from "@/components/projects/TechStack.astro"
 
 import "@/styles/chip-filter.css"
@@ -32,7 +32,6 @@ const githubUsername = githubProfile?.replace(/\/$/, "").split("/").pop()
   description="A collection of projects I've worked on outside academic research (for that see Publications). If you think it would be useful or interesting to collaborate on a project, please contact me to discuss."
   prose={false}
   breadcrumbs={[{ label: "Projects", icon: "folder-open" }]}
-  celestial
 >
   <div class="projects-page">
     <div class="projects-list-wrapper">
@@ -107,9 +106,9 @@ const githubUsername = githubProfile?.replace(/\/$/, "").split("/").pop()
         <p>Try clearing the skill filter.</p>
       </div>
 
-      <div class="project-list">
+      <div class="entry-list">
         {allProjects.map((project) => (
-          <ProjectRow {project} />
+          <ProjectCard {project} />
         ))}
       </div>
     </div>
@@ -270,14 +269,6 @@ const githubUsername = githubProfile?.replace(/\/$/, "").split("/").pop()
     margin-block-start: var(--space-3xs);
     color: var(--muted-foreground);
     font-size: var(--step--1);
-  }
-
-  .project-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2xs);
-
-    padding-inline-start: 1rem;
   }
 
   @media (hover: hover) and (pointer: fine) {

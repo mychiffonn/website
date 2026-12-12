@@ -2,282 +2,162 @@
 import type { ProcessedPublication } from "@/types"
 
 import { slugify } from "@/lib/string-manipulation"
-import Button from "@/components/base/Button.astro"
 import CopyButton from "@/components/base/CopyButton.astro"
 import Icon from "@/components/base/Icon.astro"
 import Link from "@/components/base/Link.astro"
-import TaxonomyChip from "@/components/base/TaxonomyChip.astro"
-import Card from "@/components/base/card/Card.astro"
-import CardContent from "@/components/base/card/CardContent.astro"
-import CardFooter from "@/components/base/card/CardFooter.astro"
-import CardHeader from "@/components/base/card/CardHeader.astro"
-import CardTitle from "@/components/base/card/CardTitle.astro"
+
+import "@/styles/card.css"
 
 interface Props {
   pub: ProcessedPublication
-  filterableTags?: boolean
+  order?: { relevance: number; newest: number }
 }
 
-const { pub, filterableTags = true } = Astro.props
-const hiddenAuthorsId = `publication-${slugify(pub.title)}-${pub.year ?? "unknown"}-authors`
+const { pub, order } = Astro.props
+const domId = `publication-${slugify(pub.title)}-${pub.year ?? "unknown"}`
+const hiddenAuthorsId = `${domId}-authors`
+const abstractId = `${domId}-abstract`
 ---
 
-<Card
-  selected={pub.selected}
-  class="publication-card"
-  data-pub-year={pub.year ?? ""}
-  data-pub-selected={pub.selected ? "true" : "false"}
-  data-pub-author-position={pub.authorPosition ?? Infinity}
+<article
+  class:list={["entry-card pub-card", { "is-highlighted": pub.selected }]}
   data-pub-keywords={pub.expandedKeywords?.map((k) => slugify(k)).join(",") ?? ""}
+  data-pub-category={pub.category}
+  data-order-relevance={order?.relevance}
+  data-order-newest={order?.newest}
   data-has-image={pub.image ? "true" : undefined}
 >
   {pub.image && (
-      <div class="publication-media">
-        <img
-          src={pub.image}
-          alt={pub.imageAlt ?? `Visual summary for “${pub.title}”`}
-          width="1200"
-          height="720"
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
+      <img
+        class="pub-card-image"
+        src={pub.image}
+        alt={pub.imageAlt ?? `Visual summary for “${pub.title}”`}
+        width="1200"
+        height="720"
+        loading="lazy"
+        decoding="async"
+      />
     )}
-
-  <div class="publication-body">
-    <CardHeader>
-      {pub.award && <span class="publication-award">🏆 {pub.award}</span>}
+  <div class="pub-card-body">
+    <h3 class="entry-card-title">
+      {pub.selected && <span class="sr-only">Selected publication: </span>}
       {pub.mainUrl ? (
-          <CardTitle>
-            <Link href={pub.mainUrl} external underline>
-              {pub.title}
-            </Link>
-          </CardTitle>
+          <Link href={pub.mainUrl} external>
+            {pub.title}
+          </Link>
         ) : (
-          <CardTitle>{pub.title}</CardTitle>
+          pub.title
         )}
-    </CardHeader>
+    </h3>
 
-    <CardContent>
-      <div class="bibliography-authors">
-        <span set:html={pub.authorData.displayFirstAuthors} />
-        {pub.authorData.hasMore && (
-            <>
-              <button
-                class="author-toggle"
-                data-show-label={`...and ${pub.authorData.hiddenCount} more authors...`}
-                data-hide-label={`...hide ${pub.authorData.hiddenCount} authors...`}
-                aria-expanded="false"
-                aria-controls={hiddenAuthorsId}
-                aria-label={`Show ${pub.authorData.hiddenCount} hidden authors`}
-              >
-                ...and {pub.authorData.hiddenCount} more authors...
-              </button>
-              <span
-                id={hiddenAuthorsId}
-                class="hidden-authors"
-                hidden
-                set:html={` ${pub.authorData.hiddenAuthors}`}
-              />
-            </>
-          )}
-        {pub.authorData.displayLastAuthors && pub.authorData.hasMore && (
-            <span>
-              ,
-              <span set:html={pub.authorData.displayLastAuthors} />
-            </span>
-          )}
-      </div>
-
-      {(pub.publisher || pub.year) && (
-          <div class="bibliography-details">
-            {pub.publisher && (
-              <span class="publication-publisher">{pub.publisher}</span>
-            )}
-            {pub.publisher && pub.year && <span> • </span>}
-            {pub.year && <span>{pub.year}</span>}
-          </div>
+    <div class="bibliography-authors">
+      <span set:html={pub.authorData.displayFirstAuthors} />
+      {pub.authorData.hasMore && (
+          <>
+            <button
+              class="author-toggle"
+              data-show-label={`...and ${pub.authorData.hiddenCount} more authors...`}
+              data-hide-label={`...hide ${pub.authorData.hiddenCount} authors...`}
+              aria-expanded="false"
+              aria-controls={hiddenAuthorsId}
+              aria-label={`Show ${pub.authorData.hiddenCount} hidden authors`}
+            >
+              ...and {pub.authorData.hiddenCount} more authors...
+            </button>
+            <span
+              id={hiddenAuthorsId}
+              class="hidden-authors"
+              hidden
+              set:html={` ${pub.authorData.hiddenAuthors}`}
+            />
+          </>
         )}
-    </CardContent>
-
-    <CardFooter class="publication-actions">
-      {pub.abstract && (
-          <details
-            class="publication-abstract"
-            data-disclosure
-            data-disclosure-rotation="quarter"
-          >
-            <Button as="summary" variant="accent-outline" class="abstract-summary">
-              <span data-disclosure-chevron>
-                <Icon name="right" aria-hidden="true" />
-              </span>
-              <span>Abstract</span>
-            </Button>
-            <div class="abstract-reveal">
-              <div class="abstract-content">{pub.abstract}</div>
-            </div>
-          </details>
+      {pub.authorData.displayLastAuthors && pub.authorData.hasMore && (
+          <span>
+            ,
+            <span set:html={pub.authorData.displayLastAuthors} />
+          </span>
         )}
+    </div>
+
+    <div class="pub-card-meta">
+      <span class="pub-card-venue">
+        {[pub.publisher, pub.year].filter(Boolean).join(" · ")}
+        {pub.award && ` · ${pub.award}`}
+      </span>
 
       <CopyButton
         text={pub.bibtex}
         label="BibTeX"
         title={`Copy BibTeX for “${pub.title}”`}
-        variant="accent-outline"
+        class="entry-card-action"
       />
 
       {pub.links.map(({ href, icon, label }) => (
-          <Button href={href} external variant="accent-outline">
+          <Link href={href} external class="entry-card-action">
             <Icon name={icon} />
             <span>{label}</span>
-          </Button>
+          </Link>
         ))}
-    </CardFooter>
 
-    {pub.keywords && pub.keywords.length > 0 && (
-        <CardFooter class="publication-tags">
-          {pub.keywords.map((keyword: string) =>
-            filterableTags ? (
-              <TaxonomyChip
-                label={keyword}
-                data-pub-tag={slugify(keyword)}
-                aria-pressed="false"
-                aria-label={`Filter publications by ${keyword}`}
-              />
-            ) : (
-              <TaxonomyChip label={keyword} static />
-            ),
-          )}
-        </CardFooter>
+      {pub.abstract && (
+          <button
+            type="button"
+            class="entry-card-action"
+            aria-expanded="false"
+            aria-controls={abstractId}
+          >
+            <span>Abstract</span>
+            <Icon name="chevron-down" aria-hidden="true" />
+          </button>
+        )}
+    </div>
+
+    {pub.abstract && (
+        <p class="pub-card-abstract" id={abstractId} hidden>
+          {pub.abstract}
+        </p>
       )}
   </div>
-</Card>
+</article>
 
 <style>
-  .publication-card {
-    --card-padding: var(--space-xs) var(--space-s);
-    --card-gap: var(--space-2xs);
-  }
-
-  .publication-body {
+  .pub-card-body {
     display: flex;
     min-inline-size: 0;
-    flex: 1;
     flex-direction: column;
-    gap: var(--card-gap);
-  }
-
-  .publication-body [data-slot="card-content"] {
     gap: var(--space-3xs);
   }
 
-  .publication-media {
-    position: relative;
-    flex: none;
-    aspect-ratio: 5 / 3;
-    border-radius: var(--radius-lg);
-    background:
-      radial-gradient(
-        circle at 25% 20%,
-        color-mix(in oklab, var(--primary) 22%, transparent),
-        transparent 42%
-      ),
-      var(--muted);
-    overflow: hidden;
-  }
-
-  .publication-media img {
+  .pub-card-image {
     display: block;
     inline-size: 100%;
-    block-size: 100%;
+    max-inline-size: 12rem;
+    aspect-ratio: 5 / 3;
+    border-radius: var(--radius-md);
     object-fit: cover;
-    transition: transform var(--motion-duration-slow) var(--motion-ease);
   }
 
-  @media (width >= 52rem) {
-    .publication-card[data-has-image="true"] {
+  @media (width >= 40rem) {
+    .pub-card[data-has-image]:not([hidden]) {
       display: grid;
-      grid-template-columns: minmax(10rem, 12rem) minmax(0, 1fr);
+      grid-template-columns: 8rem minmax(0, 1fr);
       align-items: start;
-    }
-
-    .publication-media {
-      aspect-ratio: 5 / 4;
+      column-gap: var(--space-xs);
     }
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .publication-card[data-has-image="true"]:hover .publication-media img {
-      transform: scale(1.025);
-    }
-  }
-
-  .publication-award {
-    display: inline-flex;
-    align-items: center;
-    color: var(--primary);
-    font-size: var(--step--1);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .publication-card [data-slot="card-title"] a {
-    --underline-wipe: none;
-    background-image: none;
-    color: var(--foreground);
-    text-decoration-color: transparent;
-    text-decoration-thickness: max(1.5px, 0.055em);
-    text-underline-position: auto;
-    text-underline-offset: 0.14em;
-  }
-
-  .publication-card[data-pub-selected="true"] [data-slot="card-title"] a {
-    color: var(--primary);
-  }
-
-  .publication-card [data-slot="card-title"] a:is(:hover, :focus-visible) {
-    color: var(--accent);
-    text-decoration-line: underline;
-    text-decoration-color: currentColor;
-  }
-
-  .bibliography-authors,
-  .bibliography-details {
+  .bibliography-authors {
     color: var(--muted-foreground);
-    font-size: var(--step--1);
   }
 
-  .publication-publisher {
-    font-weight: var(--font-weight-bold);
-  }
-
-  .publication-actions :global(:is([data-button], [data-copy-btn])) {
-    gap: var(--space-3xs);
-    padding-inline: var(--space-2xs);
-  }
-
-  .abstract-summary {
-    cursor: pointer;
-  }
-
-  .abstract-reveal {
-    display: grid;
-    transform-origin: top;
-  }
-
-  .publication-abstract[open] .abstract-reveal {
-    animation: abstract-reveal var(--motion-duration-slow) var(--motion-ease);
-  }
-
-  @keyframes abstract-reveal {
-    from {
-      opacity: 0;
-      transform: translateY(-0.35rem) scaleY(0.96);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0) scaleY(1);
-    }
+  .bibliography-authors :global(.author-highlight) {
+    color: var(--foreground);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-decoration-color: var(--primary);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
   }
 
   .author-toggle {
@@ -309,65 +189,62 @@ const hiddenAuthorsId = `publication-${slugify(pub.title)}-${pub.year ?? "unknow
     display: none;
   }
 
-  .abstract-content {
-    margin-block-start: var(--space-2xs);
-    font-size: var(--step--2);
+  .pub-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-xs);
+    color: var(--muted-foreground);
   }
 
-  .bibliography-authors :global(.author-highlight) {
-    color: var(--primary);
-    font-weight: 700;
-    text-decoration: underline;
-    text-decoration-color: var(--primary);
+  .pub-card-venue {
+    margin-inline-end: var(--space-3xs);
+    color: var(--foreground);
   }
 
-  .publication-abstract .abstract-summary [data-disclosure-chevron] {
-    color: inherit;
+  /* Reserve room for "Copied!" so the links after it do not shift */
+  .pub-card-meta :global(.copy-label) {
+    min-inline-size: 3.6em;
+    text-align: start;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .publication-media img,
-    .publication-abstract[open] .abstract-reveal {
-      animation-duration: 0.01ms;
-      transition-duration: 0.01ms;
-    }
+  .pub-card-meta [aria-expanded="true"] :global(svg) {
+    rotate: 180deg;
+  }
+
+  .pub-card-abstract {
+    margin: var(--space-3xs) 0 0;
+    color: var(--foreground);
+    line-height: 1.6;
   }
 </style>
 <script>
-  function initializeAuthorToggles() {
-    const authorToggles = document.querySelectorAll(".author-toggle")
+  /** Shows or hides the panel a card button controls, and relabels it */
+  function togglePanel(button: HTMLButtonElement) {
+    const panel = document.getElementById(
+      button.getAttribute("aria-controls") ?? "",
+    )
+    if (!panel) return
+    const expand = panel.hidden !== false
+    panel.hidden = !expand
+    button.setAttribute("aria-expanded", String(expand))
 
-    authorToggles.forEach((toggle) => {
-      const button = toggle as HTMLButtonElement
+    const label = expand ? button.dataset.hideLabel : button.dataset.showLabel
+    if (!label) return
+    button.textContent = label
+    button.setAttribute("aria-label", label)
+  }
 
-      // Skip if already initialized
-      if (button.dataset.initialized === "true") return
+  function initializeCardToggles() {
+    for (const button of document.querySelectorAll<HTMLButtonElement>(
+      ".pub-card button[aria-controls]:not([data-initialized])",
+    )) {
       button.dataset.initialized = "true"
-
-      button.addEventListener("click", (e) => {
-        e.preventDefault()
-        const hiddenAuthors = button.nextElementSibling as HTMLElement | null
-        if (!hiddenAuthors) return
-
-        const isExpanded = button.getAttribute("aria-expanded") === "true"
-        const nextExpanded = !isExpanded
-
-        hiddenAuthors.hidden = !nextExpanded
-        button.setAttribute("aria-expanded", String(nextExpanded))
-        button.setAttribute(
-          "aria-label",
-          nextExpanded
-            ? button.dataset.hideLabel || "Hide authors"
-            : button.dataset.showLabel || "Show authors",
-        )
-        button.textContent = nextExpanded
-          ? button.dataset.hideLabel || "Hide authors"
-          : button.dataset.showLabel || "Show authors"
-      })
-    })
+      button.addEventListener("click", () => togglePanel(button))
+    }
   }
 
   // Re-initialize on Astro page navigation
-  document.addEventListener("astro:page-load", initializeAuthorToggles)
-  document.addEventListener("astro:after-swap", initializeAuthorToggles)
+  document.addEventListener("astro:page-load", initializeCardToggles)
+  document.addEventListener("astro:after-swap", initializeCardToggles)
 </script>

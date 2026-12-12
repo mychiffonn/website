@@ -186,6 +186,17 @@ imagealt={Diagram summarizing the publication's method},
 
 Entries without these fields keep the standard text-only card layout.
 
+The publications page lists entries by relevance (selected first, then your
+author position, then date) and can re-sort them by newest. Readers can filter by
+type: conference papers, journal articles, workshop papers, preprints, reports,
+and other publications. The type is inferred from the BibTeX entry type and
+venue. To override it, set `category` to `conference`, `journal`, `workshop`,
+`preprint`, `report`, or `other`:
+
+```bibtex
+category={preprint},
+```
+
 ## 10. Agent workflow
 
 When using a coding agent:
