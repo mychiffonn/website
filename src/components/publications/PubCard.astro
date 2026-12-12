@@ -28,61 +28,61 @@ const abstractId = `${domId}-abstract`
   data-has-image={pub.image ? "true" : undefined}
 >
   {pub.image && (
-      <img
-        class="pub-card-image"
-        src={pub.image}
-        alt={pub.imageAlt ?? `Visual summary for “${pub.title}”`}
-        width="1200"
-        height="720"
-        loading="lazy"
-        decoding="async"
-      />
-    )}
+    <img
+      class="pub-card-image"
+      src={pub.image}
+      alt={pub.imageAlt ?? `Visual summary for “${pub.title}”`}
+      width="1200"
+      height="720"
+      loading="lazy"
+      decoding="async"
+    />
+  )}
   <div class="pub-card-body">
     <h3 class="entry-card-title">
       {pub.selected && <span class="sr-only">Selected publication: </span>}
       {pub.mainUrl ? (
-          <Link href={pub.mainUrl} external>
-            {pub.title}
-          </Link>
-        ) : (
-          pub.title
-        )}
+        <Link href={pub.mainUrl} external>
+          {pub.title}
+        </Link>
+      ) : (
+        pub.title
+      )}
     </h3>
 
     <div class="bibliography-authors">
       <span set:html={pub.authorData.displayFirstAuthors} />
       {pub.authorData.hasMore && (
-          <>
-            <button
-              class="author-toggle"
-              data-show-label={`...and ${pub.authorData.hiddenCount} more authors...`}
-              data-hide-label={`...hide ${pub.authorData.hiddenCount} authors...`}
-              aria-expanded="false"
-              aria-controls={hiddenAuthorsId}
-              aria-label={`Show ${pub.authorData.hiddenCount} hidden authors`}
-            >
-              ...and {pub.authorData.hiddenCount} more authors...
-            </button>
-            <span
-              id={hiddenAuthorsId}
-              class="hidden-authors"
-              hidden
-              set:html={` ${pub.authorData.hiddenAuthors}`}
-            />
-          </>
-        )}
+        <>
+          <button
+            class="author-toggle"
+            data-show-label={`...and ${pub.authorData.hiddenCount} more authors...`}
+            data-hide-label={`...hide ${pub.authorData.hiddenCount} authors...`}
+            aria-expanded="false"
+            aria-controls={hiddenAuthorsId}
+            aria-label={`Show ${pub.authorData.hiddenCount} hidden authors`}
+          >
+            ...and {pub.authorData.hiddenCount} more authors...
+          </button>
+          <span
+            id={hiddenAuthorsId}
+            class="hidden-authors"
+            hidden
+            set:html={` ${pub.authorData.hiddenAuthors}`}
+          />
+        </>
+      )}
       {pub.authorData.displayLastAuthors && pub.authorData.hasMore && (
-          <span>
-            ,
-            <span set:html={pub.authorData.displayLastAuthors} />
-          </span>
-        )}
+        <span>
+          ,
+          <span set:html={pub.authorData.displayLastAuthors} />
+        </span>
+      )}
     </div>
 
     <div class="pub-card-meta">
       <span class="pub-card-venue">
-        {[pub.publisher, pub.year].filter(Boolean).join(" · ")}
+        {[pub.publisher, pub.year].filter(Boolean).join(" ")}
         {pub.award && ` · ${pub.award}`}
       </span>
 
@@ -94,30 +94,30 @@ const abstractId = `${domId}-abstract`
       />
 
       {pub.links.map(({ href, icon, label }) => (
-          <Link href={href} external class="entry-card-action">
-            <Icon name={icon} />
-            <span>{label}</span>
-          </Link>
-        ))}
+        <Link href={href} external class="entry-card-action">
+          <Icon name={icon} />
+          <span>{label}</span>
+        </Link>
+      ))}
 
       {pub.abstract && (
-          <button
-            type="button"
-            class="entry-card-action"
-            aria-expanded="false"
-            aria-controls={abstractId}
-          >
-            <span>Abstract</span>
-            <Icon name="chevron-down" aria-hidden="true" />
-          </button>
-        )}
+        <button
+          type="button"
+          class="entry-card-action"
+          aria-expanded="false"
+          aria-controls={abstractId}
+        >
+          <span>Abstract</span>
+          <Icon name="chevron-down" aria-hidden="true" />
+        </button>
+      )}
     </div>
 
     {pub.abstract && (
-        <p class="pub-card-abstract" id={abstractId} hidden>
-          {pub.abstract}
-        </p>
-      )}
+      <p class="pub-card-abstract" id={abstractId} hidden>
+        {pub.abstract}
+      </p>
+    )}
   </div>
 </article>
 
