@@ -296,6 +296,18 @@ export const PublicationConfigSchema = z.object({
     .default({ first: "*", second: "†", third: "‡", last: "§" }),
 })
 
+/** Publication types in the order the type filter lists them */
+export const PUBLICATION_CATEGORIES = {
+  conference: "Conference papers",
+  journal: "Journal articles",
+  workshop: "Workshop papers",
+  preprint: "Preprints",
+  report: "Reports",
+  other: "Other publications",
+} as const
+
+export type PublicationCategory = keyof typeof PUBLICATION_CATEGORIES
+
 /**
  * Processed publication data type for component rendering.
  * This represents the transformed data structure expected by PubCard.astro
@@ -330,6 +342,10 @@ export const ProcessedPublicationSchema = z.object({
 
   /** Information based on venue / booktitle / journal / etc */
   publisher: z.string().optional(),
+
+  category: z.enum(
+    Object.keys(PUBLICATION_CATEGORIES) as [PublicationCategory],
+  ),
 
   // Action links
   links: z.array(

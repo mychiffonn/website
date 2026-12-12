@@ -4,6 +4,7 @@ import "@/styles/global.css"
 import { SITE } from "@site-config"
 import BackToTop from "@/components/base/BackToTop.astro"
 import Head from "@/components/layout/Head.astro"
+import AuroraBackdrop from "@/components/layout/AuroraBackdrop.astro"
 import Footer from "@/components/layout/Footer.astro"
 import Header from "@/components/layout/Header.astro"
 import MenuBar from "@/components/layout/MenuBar.astro"
@@ -59,6 +60,7 @@ const {
     <slot name="head" />
   </Head>
   <body>
+    <AuroraBackdrop />
     <MenuBar>
       <Header />
       {Astro.slots.has("subposts-navigation-header") && (

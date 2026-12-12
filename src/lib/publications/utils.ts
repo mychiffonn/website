@@ -9,6 +9,7 @@ import "@citation-js/plugin-bibtex"
 import type { ProcessedPublication, PublicationConfig } from "@/types"
 
 import { PUBLICATION_LINK_TYPES } from "@/icon.config"
+import { PUBLICATION_CATEGORIES, type PublicationCategory } from "@/schemas"
 
 import {
   CUSTOM_FIELD_NAMES,
@@ -43,7 +44,7 @@ interface CitationEntry {
   [key: string]: unknown
 }
 
-const BIBTEX_EXCLUDED_FIELD_PATTERN = /^(?:selected|equal|image)/i
+const BIBTEX_EXCLUDED_FIELD_PATTERN = /^(?:selected|equal|image|category)/i
 
 /** Publication return type - normalized fields plus flexible custom metadata/link fields. */
 export interface Publication {
@@ -68,6 +69,7 @@ export interface Publication {
   arxiv?: string
   eprint?: string
   venue?: string
+  category?: string
   selected?: boolean
   [key: string]: unknown
 }
@@ -227,6 +229,35 @@ function inferVenue(pub: Publication): string {
   if (pub.eprint) return "Preprint"
 
   return ""
+}
+
+/**
+ * Classify a publication for the sections and type filter on the publications
+ * page. A `category` BibTeX field wins over the inferred value.
+ *
+ * @param pub - Publication entry
+ * @param venue - Venue name shown on the card
+ * @returns One of the keys of `PUBLICATION_CATEGORIES`
+ */
+export function inferCategory(
+  pub: Publication,
+  venue: string,
+): PublicationCategory {
+  const declared = pub.category?.toLowerCase()
+  if (declared) {
+    if (declared in PUBLICATION_CATEGORIES)
+      return declared as PublicationCategory
+    console.warn(`Unknown publication category "${declared}" on ${pub.id}`)
+  }
+
+  const type = pub.entryType ?? ""
+  if (/workshop/i.test(`${venue} ${pub.booktitle ?? ""}`)) return "workshop"
+  if (type === "techreport" || type === "report") return "report"
+  if (type === "unpublished" || /preprint|arxiv|under review/i.test(venue))
+    return "preprint"
+  if (type === "article" && pub.journal) return "journal"
+  if (type === "inproceedings" || type === "conference") return "conference"
+  return "other"
 }
 
 /**
@@ -622,6 +653,7 @@ export function getPublicationData(
       hiddenAuthors: authorData.hiddenAuthors,
     },
     publisher: venue || undefined,
+    category: inferCategory(publication, venue),
     links,
     keywords,
     expandedKeywords,

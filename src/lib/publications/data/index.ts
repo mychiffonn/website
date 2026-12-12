@@ -23,6 +23,7 @@ const METADATA_FIELDS = [
   "abstract",
   "arxiv",
   "award",
+  "category",
   "eprint",
   "selected",
   "equalfirst",

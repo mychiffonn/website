@@ -1,3 +1,9 @@
+/*
+ * Two layouts that share title, hover and motion rules: the boxed `Card`
+ * primitive ([data-slot="card"]) and the flat list rows used for publications
+ * and projects (.entry-card).
+ */
+
 [data-slot="card"] {
   --card-padding: var(--space-s);
   --card-gap: var(--space-xs);
@@ -73,18 +79,6 @@
   cursor: pointer;
 }
 
-[data-slot="card"][data-selected] {
-  border-color: color-mix(in oklab, var(--primary) 42%, transparent);
-  background: linear-gradient(
-    145deg,
-    color-mix(in oklab, var(--primary) 14%, transparent),
-    var(--celestial-surface) 58%,
-    color-mix(in oklab, var(--accent) 5%, transparent)
-  );
-  box-shadow: 0 1rem 3rem -1.5rem
-    color-mix(in oklab, var(--primary) 24%, transparent);
-}
-
 .card-overlay {
   position: absolute;
   inset: 0;
@@ -118,23 +112,26 @@
   justify-self: end;
 }
 
-[data-slot="card-title"] {
+[data-slot="card-title"],
+.entry-card-title {
   min-inline-size: 0;
   color: var(--foreground);
-  font-size: var(--step-1);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.15;
-  letter-spacing: -0.012em;
   overflow-wrap: break-word;
   text-wrap: balance;
-  transition-property: color, font-weight;
+}
+
+[data-slot="card-title"],
+.entry-card-title a {
+  transition-property: color, text-decoration-color;
   transition-duration: var(--motion-duration);
   transition-timing-function: var(--motion-ease);
 }
 
-[data-slot="card"][data-selected] [data-slot="card-title"] {
-  color: var(--primary);
-  font-weight: var(--font-weight-bold);
+[data-slot="card-title"] {
+  font-size: var(--step-1);
+  line-height: 1.15;
+  letter-spacing: -0.012em;
 }
 
 [data-slot="card-description"] {
@@ -236,6 +233,89 @@
   overflow: clip;
 }
 
+.entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding-inline-start: 1rem;
+}
+
+.entry-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  padding-block: var(--space-2xs);
+  font-size: var(--step--1);
+}
+
+.entry-card[hidden] {
+  display: none;
+}
+
+.entry-card-title {
+  position: relative;
+  margin: 0;
+  font-size: var(--step-0);
+  line-height: 1.35;
+}
+
+.entry-card-title a {
+  background-image: none;
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.18em;
+}
+
+.entry-card-title a:is(:hover, :focus-visible) {
+  color: var(--primary);
+  text-decoration-color: var(--accent);
+}
+
+.entry-card.is-highlighted .entry-card-title::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0.45rem;
+  inset-inline-start: -1rem;
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  background: var(--primary);
+  clip-path: polygon(
+    50% 0,
+    58% 40%,
+    100% 50%,
+    58% 60%,
+    50% 100%,
+    42% 60%,
+    0 50%,
+    42% 40%
+  );
+  transition: transform var(--motion-duration) var(--motion-ease);
+}
+
+.entry-card.is-highlighted:is(:hover, :focus-within) .entry-card-title::before {
+  transform: scale(1.4) rotate(25deg);
+}
+
+.entry-card .entry-card-action:is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-block-size: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted-foreground);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--motion-duration-fast) var(--motion-ease);
+}
+
+.entry-card .entry-card-action:is(a, button):hover {
+  color: var(--accent);
+}
+
 @media (width >= 48rem) {
   [data-slot="card-group"][data-breakpoint="medium"][data-columns="2"],
   [data-slot="card-group"][data-breakpoint="medium"][data-columns="3"] {
@@ -282,10 +362,19 @@
   }
 }
 
+@media (pointer: coarse) {
+  .entry-card .entry-card-action:is(a, button) {
+    min-block-size: 2.75rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-slot="card"],
   [data-slot="card"]::before,
-  [data-slot="card-title"] {
+  [data-slot="card-title"],
+  .entry-card-title a,
+  .entry-card-title::before,
+  .entry-card .entry-card-action:is(a, button) {
     transition-duration: 0.01ms;
   }
 

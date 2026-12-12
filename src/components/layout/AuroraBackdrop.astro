@@ -1,0 +1,30 @@
+<div class="aurora" aria-hidden="true"></div>
+
+<style>
+  /* Dark theme only. The light theme never downloads the mask. */
+  .aurora {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.2;
+    pointer-events: none;
+  }
+
+  :global([data-theme="dark"]) .aurora {
+    display: block;
+    background: linear-gradient(
+      var(--accent) 5%,
+      var(--primary) 40%,
+      var(--accent) 62%,
+      var(--primary)
+    );
+    mask: url("/aurora.svg") center / cover no-repeat;
+  }
+
+  @media print {
+    :global([data-theme="dark"]) .aurora {
+      display: none;
+    }
+  }
+</style>

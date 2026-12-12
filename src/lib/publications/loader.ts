@@ -3,84 +3,59 @@
  */
 import { PUB_CONFIG } from "@site-config"
 
+import { slugify } from "@/lib/string-manipulation"
+
 import {
-  expandHierarchicalKeywords,
   getPublicationData,
   getSelectedPublications,
   parseBibTeX,
-  parsePublicationKeywords,
   sortPublications,
   sortPublicationsByRelevance,
 } from "./utils"
 import bibContent from "/src/content/publications/main.bib?raw"
 
 /**
- * Load and process all publications grouped by year
- * @returns Object with publications grouped by year and years array
+ * Load and process all publications
+ *
+ * @returns Publications in relevance order, each with its newest-first rank,
+ * and keyword counts that treat spellings with the same slug as one keyword
  */
 export async function loadAllPublications() {
   try {
     const allPublications = parseBibTeX(bibContent)
-    const sorted = sortPublications(allPublications, PUB_CONFIG)
-
-    const processedPublicationsByYear: Record<string, any[]> = {}
-    const yearsSet = new Set<number>()
-    const keywordCounts = new Map<string, number>()
-
-    for (const pub of sorted) {
-      const year = pub.year || 0
-      const yearStr = year.toString()
-
-      if (!processedPublicationsByYear[yearStr]) {
-        processedPublicationsByYear[yearStr] = []
-      }
-
-      processedPublicationsByYear[yearStr].push(
-        getPublicationData(pub, PUB_CONFIG),
-      )
-      yearsSet.add(year)
-
-      const expandedKeywords = expandHierarchicalKeywords(
-        parsePublicationKeywords(pub.keywords),
-      )
-      for (const kw of expandedKeywords) {
-        keywordCounts.set(kw, (keywordCounts.get(kw) || 0) + 1)
-      }
-    }
-
-    const years = Array.from(yearsSet).sort((a, b) => b - a)
-
-    // Flat list sorted by relevance
-    const relevanceSorted = sortPublicationsByRelevance(
+    const newestRanks = new Map(
+      sortPublications(allPublications, PUB_CONFIG).map((pub, rank) => [
+        pub,
+        rank,
+      ]),
+    )
+    const publications = sortPublicationsByRelevance(
       allPublications,
       PUB_CONFIG,
-    )
-    const allPublicationsFlat = relevanceSorted.map((pub) =>
-      getPublicationData(pub, PUB_CONFIG),
-    )
+    ).map((pub) => ({
+      ...getPublicationData(pub, PUB_CONFIG),
+      newestRank: newestRanks.get(pub) ?? 0,
+    }))
+
+    const keywordCounts = new Map<string, { keyword: string; count: number }>()
+    for (const { expandedKeywords = [] } of publications) {
+      const unique = new Map(expandedKeywords.map((k) => [slugify(k), k]))
+      for (const [slug, keyword] of unique) {
+        const entry = keywordCounts.get(slug) ?? { keyword, count: 0 }
+        entry.count += 1
+        keywordCounts.set(slug, entry)
+      }
+    }
 
     // Sort keywords by count (descending) then name (ascending), like blog tags
-    const allKeywords = [...keywordCounts.entries()]
-      .map(([keyword, count]) => ({ keyword, count }))
-      .sort((a, b) => {
-        const countDiff = b.count - a.count
-        return countDiff !== 0 ? countDiff : a.keyword.localeCompare(b.keyword)
-      })
+    const keywords = [...keywordCounts.entries()]
+      .map(([slug, entry]) => ({ slug, ...entry }))
+      .sort((a, b) => b.count - a.count || a.keyword.localeCompare(b.keyword))
 
-    return {
-      publicationsByYear: processedPublicationsByYear,
-      years,
-      allPublicationsFlat,
-      allKeywords,
-    }
+    return { publications, keywords }
   } catch (error) {
     console.error("Error loading publications:", error)
-    return {
-      publicationsByYear: {},
-      years: [],
-      allPublicationsFlat: [],
-      allKeywords: [] as { keyword: string; count: number }[],
-    }
+    return { publications: [], keywords: [] }
   }
 }
 

@@ -1,0 +1,54 @@
+---
+import Button from "@/components/base/Button.astro"
+import Dropdown from "@/components/base/Dropdown.astro"
+import Icon from "@/components/base/Icon.astro"
+
+interface Props {
+  label: string
+  options: {
+    label: string
+    count?: number
+    pressed?: boolean
+    data: Record<`data-${string}`, string>
+  }[]
+}
+
+const { label, options } = Astro.props
+---
+
+<div class="filter-dropdown">
+  <Dropdown align="start">
+    <Button slot="trigger" variant="outline" data-dropdown-trigger>
+      <span>
+        {label}:
+        <span data-filter-value>{options.find((o) => o.pressed)?.label}</span>
+      </span>
+      <Icon name="chevron-down" size={14} />
+    </Button>
+    {options.map(({ label, count, pressed, data }) => (
+        <button
+          type="button"
+          data-dropdown-item
+          class="filter-option"
+          aria-pressed={pressed ? "true" : "false"}
+          {...data}
+        >
+          <span data-item-label>{label}</span>
+          {count !== undefined && <span class="filter-count">{count}</span>}
+        </button>
+      ))}
+  </Dropdown>
+</div>
+
+<style>
+  .filter-option {
+    justify-content: space-between;
+    gap: var(--space-s);
+    font-size: var(--step--1);
+  }
+
+  .filter-count {
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
