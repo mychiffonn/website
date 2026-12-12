@@ -4,7 +4,6 @@ import "@/styles/global.css"
 import { SITE } from "@site-config"
 import BackToTop from "@/components/base/BackToTop.astro"
 import Head from "@/components/layout/Head.astro"
-import AuroraBackdrop from "@/components/layout/AuroraBackdrop.astro"
 import Footer from "@/components/layout/Footer.astro"
 import Header from "@/components/layout/Header.astro"
 import MenuBar from "@/components/layout/MenuBar.astro"
@@ -60,28 +59,20 @@ const {
     <slot name="head" />
   </Head>
   <body>
-    <AuroraBackdrop />
     <MenuBar>
       <Header />
       {Astro.slots.has("subposts-navigation-header") && (
-          <slot
-            name="subposts-navigation-header"
-            aria-label="Post-subposts navigation"
-          />
-        )}
+        <slot name="subposts-navigation-header" aria-label="Post-subposts navigation" />
+      )}
       {Astro.slots.has("toc-header") && (
-          <slot name="toc-header" aria-label="Table of contents" />
-        )}
+        <slot name="toc-header" aria-label="Table of contents" />
+      )}
     </MenuBar>
     {(breadcrumbs || Astro.slots.has("breadcrumb")) && (
-        <div class="breadcrumb-region">
-          {breadcrumbs ? (
-            <Breadcrumbs items={breadcrumbs} />
-          ) : (
-            <slot name="breadcrumb" />
-          )}
-        </div>
-      )}
+      <div class="breadcrumb-region">
+        {breadcrumbs ? <Breadcrumbs items={breadcrumbs} /> : <slot name="breadcrumb" />}
+      </div>
+    )}
     <main class={className}>
       <slot />
     </main>
