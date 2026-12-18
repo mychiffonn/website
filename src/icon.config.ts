@@ -56,7 +56,7 @@ export const SEMANTIC_ICONS = {
   info: "mingcute:information-line",
   time: "mingcute:time-line",
   timeline: "mingcute:time-line",
-  warning: "mingcute:alert-triangle-line",
+  warning: "mingcute:alert-line",
 }
 
 export const PROFILE_ICON_MAP = {
@@ -166,13 +166,13 @@ export const PUBLICATION_LINK_TYPES = {
   demo: { label: "Demo", iconName: "mingcute:play-circle-line" },
   draft: { label: "Draft", iconName: "mingcute:flask-line" },
   models: { label: "Models", iconName: "mingcute:box-3-line" },
-  proposal: { label: "Proposal", iconName: "mingcute:file-text-line" },
+  proposal: { label: "Proposal", iconName: "mingcute:file-line" },
   resources: { label: "Resources", iconName: "mingcute:folder-zip-line" },
 
   // Presentation & discussion
   post: { label: "Post", iconName: "mingcute:pen-line" },
-  poster: { label: "Poster", iconName: "mingcute:image-line" },
-  slides: { label: "Slides", iconName: "mingcute:presentation-line" },
+  poster: { label: "Poster", iconName: "mingcute:pic-line" },
+  slides: { label: "Slides", iconName: "mingcute:presentation-1-line" },
   talk: { label: "Talk", iconName: "mingcute:mic-line" },
   thread: { label: "Thread", iconName: "mingcute:comment-line" },
   video: { label: "Video", iconName: "mingcute:video-line" },

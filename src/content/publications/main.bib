@@ -1,38 +1,43 @@
 @inproceedings{le2027incidentbench,
   title={IncidentBench: Benchmarking AI Incident Prediction and Policy Recommendation},
-  author={Linh Le and Melanie Bui and My Chiffon Nguyen and Yosra Kazemi and Rishika Bansal and India Dearlove and Zachary Schlosser and Mohsena Akter Drishty and Anthony Wen-Ming Zang and Karan Verma and David Williams-King},
+  author={Rishika Bansal and Melanie Bui and My Chiffon Nguyen and Yosra Kazemi and India Dearlove and Zachary Schlosser and Mohsena Akter Drishty and Anthony Wen-Ming Zang and Karan Verma and David Williams-King and Linh Le},
   venue={IASEAI},
   month=feb,
   year={2027},
   abstract={AI incident reports provide evidence about harmful deployments and the policies proposed in response. IncidentBench uses this evidence to train models to predict incidents and recommend policies from development and deployment conditions. The collection links conditions, incidents, consequences, and responses across six sources. Claude Opus 5 supplies the silver labels for task training; human annotations are reserved for evaluation. Models predict incident status, risk category, incident descriptions, and policy recommendations. Evaluation uses historical cases dated 2026 onward, excluded from every training split. Trained solely on silver labels, our method using Qwen3-14B achieves 73.14% macro-F1 and 74.04% accuracy on incident detection against annotator judgements. Our method using Qwen2.5-7B achieves an input-masked cosine win rate of 81.95% for incident descriptions. For policy recommendations against human-reviewed targets, win rates reach 63.37% with Qwen2.5-7B and 67.38% with Llama 3.1 8B. This metric measures how often an answer matches its case more closely than an alternative from the same category. These results quantify incident prediction and policy matching learned from silver annotations.},
   url={https://openreview.net/forum?id=LQyofTUttc},
   pdf={https://openreview.net/pdf?id=LQyofTUttc},
-  keywords={Evaluation/Benchmarking,AI Safety/AI Governance}
+  keywords={Evaluation/Benchmarking,AI Safety/AI Governance},
+  selected=true,
+  equalFirst=5
 }
 
-@misc{nguyen2026policyatlas,
-  title={PolicyAtlas: Supporting AI Regulatory Impact Assessment with Dated Knowledge Base and Multi-agent Simulation},
-  author={My Chiffon Nguyen and Melanie Bui and Linh Le and Mohsena Akter Drishty and Zachary Schlosser and David Williams-King},
-  venue={Under Review},
-  year={2026},
-  month=dec,
-  abstract={To be updated.},
-  keywords={AI Governance},
-  selected={true},
-  equalFirst={3}
+
+@misc{yosra2026TalkedOrTold,
+  title={Talked or Told? What Action-Dependence Metrics Measure about Coordinating LLM Agents},
+  author={Yosra Kazemi and Melanie Bui and My Chiffon Nguyen and Karan Verma and Hong Kiat Tan and David Williams-King and Linh Le},
+  venue={AAAI Workshop WMAC},
+  year={2027},
+  month=feb,
+  url={https://openreview.net/forum?id=0TPBjb8FoW},
+  abstract={A group of AI agents can look well coordinated and still work against the system it serves, as when some sellers in a market secretly team up against buyers. Measures computed from agents' behavior alone could spot such teams without reading their messages, but it is unknown what a high score means for LLM agents. We test three measures of how closely two agents' behavior is statistically linked (mutual information, conditional mutual information (CMI) and calibrated net influence) in a repeated procurement game. Three LLM agents (Gemini 2.5 Flash or gpt-oss-20b) bid to supply a buyer, each with a private cost (96 markets of 150 rounds). One pair is given a private message channel, an instruction to coordinate, both or neither, on identical cost draws. The measures find the pair that can talk but not the pair that was only told to coordinate: CMI ranks the talking pair as most linked in 17 of 18 markets and the instructed pair in 6 of 27, no better than the one-in-three chance level. An instruction does not link the pair's bids more tightly; it changes how each agent bids on its own, and simple screens on single agents' bids notice this but cannot say what caused it. Finding the pair also says little about harm. Pairs that could talk earned less and allocated orders worse without raising the buyer's price, instructed Gemini pairs that the measures mostly missed raised it by 0.52 price units (bids range from 1 to 12), and across markets a pair's CMI is unrelated to the price paid above the competitive level (Spearman correlation -0.15 and -0.05). A high score shows that agents shared information. Whether a group coordinates well or harms others must be measured from prices, profits and allocation, compared with a baseline.},
+  keywords={Agent/Multi-agent},
+  equalFirst={2},
+  award={Lightning Talk}
 }
 
 @misc{le2026SimulatedAILabAuditing,
-  title={Measuring What Audits Miss in 100+ Simulated AI Companies of People and Agents},
-  author={Linh Le and My Chiffon Nguyen and Karan Verma and Yosra Kazemi and Melanie Bui and Rishika Bansal and David Williams-King},
-  venue={AAAI 2027 Workshop WMAC},
+  title={What Auditing Misses in Simulated AI Companies of Staff and Agents},
+  author={My Chiffon Nguyen and Melanie Bui and Karan Verma and Yosra Kazemi and Rishika Bansal and David Williams-King and Linh Le},
+  venue={AAAI Workshop WMAC},
   year={2027},
   month=feb,
   url={https://openreview.net/forum?id=IrhnIrXdiJ},
-  abstract={Organisations increasingly run on staff and AI agents together, yet no one can say whether an outside auditor finds what went wrong when part of the organisation resists. Real audits are confidential and come without an answer key. We build a simulator of 115 AI companies, each with staff, AI agents, an event history, true violations and an innocent twin (a matched copy with no violations), all fixed in code. Changing one factor at a time isolates its effect. We score the share of true violations found (recall) and the share of innocent twins wrongly accused. Evidence is lost in two places: records management controls and records only other agents hold. When the auditor must go through management, a rule-based planner's recall falls from 0.74 to 0.09, and without the monitor's log index it finds only 0.63 of violations committed by agents, against 0.99 with it. Forged records lower recall by 0.42, and an independent archive register recovers 0.39 unless management can also write to it. Two small open language models that choose every step recover at most 0.10, and a Claude Sonnet 5.5 judge reading a planner's evidence reaches 0.60 without accusing any twin, against 0.69 for the planner that gathers that evidence; a second, different planner adds at most 0.03 recall, whereas doubling one planner's budget adds 0.12. The four pre-specified effects keep their sign and similar size on 16 further companies written after the auditors were frozen. All effects are causal within the simulator, which models truthful agents and an unmanipulated monitor. We release the simulator, companies, answer keys and estimates.},
+  abstract={What can regulators infer about an AI company’s safeguards when an external audit finds no violations? Auditors may need to reconcile staff reports with logs maintained by the agents under review. We test how audit findings change when records are hard to obtain or verify. We pair each of 115 simulated AI labs with a compliant counterpart and evaluate five auditor designs against each lab’s independently recorded event his tory. When management controls access to records, the base and rule-based auditors substantiate similarly small fractions of violations (0.09 and 0.08), yet the base auditor accuses 24 percent of compliant companies and the rule-based auditor accuses none. A monitor’s index helps all five designs locate evidence of agent violations. For these violations, substanti ated recall rises from 0.40 to 0.68 for standalone DeepSeek and from 0.56 to 0.83 for standalone Claude. Checking an independent log restores most of the recall the rule-based au ditor loses to forgery, provided management cannot register the forgeries. All four prespecified comparisons retain their direction on 16 held-out companies. Given the same investi gation, procedural rules and a Claude hybrid both detect 0.77 of violations but substantiate 0.69 and 0.59, respectively. Audit evaluations should distinguish detection, proof, and wrongful accusations. We release the simulator, companies, answer keys and estimates.},
   keywords={AI Governance,Agent/Multi-agent,Simulation},
   selected={true},
-  equalFirst={2}
+  equalFirst={2},
+  poster={/doc/poster_sim_ai_lab_audit.pdf}
 }
 
 @misc{tan2026schellingswarms,
@@ -224,7 +229,7 @@
             and Boczka, Károly
             and Kreutzer, Julia},
   equalFirst={5},
-  venue={EMNLP Workshop MRL Extended Abstract & Preprint},
+  venue={EMNLP Workshop MRL},
   year={2026},
   month=oct,
   abstract={As LLMs expand their language coverage, evaluating how well they understand and represent diverse cultures becomes increasingly important. However, many benchmarks remain English-centric, with limited cultural coverage and a focus on factual knowledge over its application in real-world cultural contexts. We propose CulturalRiddles, a benchmark of original, culturally grounded riddles created entirely by humans through a participatory community effort, spanning 62 cultures (45 countries, 51 languages). These riddles are deeply rooted in their respective cultures and require abductive and compositional reasoning, alongside detailed factual and social knowledge, language skills, and an understanding of culturally specific associations. We benchmark 28 LLM configurations using both automatic and large-scale human evaluation. Even frontier models achieve at most 22\% accuracy in some communities. We publicly release all artifacts alongside an open contribution process to expand the benchmark's linguistic and cultural coverage.},
