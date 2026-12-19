@@ -1,0 +1,1 @@
+Presenting [tacit collusion](https://docs.google.com/presentation/d/1vkLUUShaRSbm2ZNBSeUvamNq6cEAC8KbZ5eGXsWkXMk/edit?slide=id.poster2#slide=id.poster2) and [simulated AI lab auditing](/doc/poster_sim_ai_lab_audit.pdf) at [SPAR Demo Day](https://demoday.sparai.org/). Finished BlueDot Technical AI Safety course.
